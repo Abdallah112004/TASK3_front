@@ -1,0 +1,122 @@
+<div class="container">
+  <header class="header">
+    <h1>{{ title }}</h1>
+    <button (click)="loadUsers()" [disabled]="isLoading" class="btn btn-secondary">
+      {{ isLoading ? 'جاري التحديث...' : 'تحديث' }}
+    </button>
+  </header>
+
+  <div *ngIf="error" class="error">
+    <p>{{ error }}</p>
+    <button (click)="error = ''">✕</button>
+  </div>
+
+  <div class="form-section">
+    <h2>إضافة مستخدم جديد</h2>
+    <div class="form">
+      <input
+        type="text"
+        placeholder="الاسم الكامل"
+        [(ngModel)]="newUser.name"
+        class="form-input">
+
+      <input
+        type="email"
+        placeholder="البريد الإلكتروني"
+        [(ngModel)]="newUser.email"
+        class="form-input">
+
+      <textarea
+        placeholder="السيرة الذاتية"
+        [(ngModel)]="newUser.bio"
+        class="form-textarea"></textarea>
+
+      <div class="avatar-selection">
+        <label>اختر الصورة الرمزية:</label>
+        <div class="avatars">
+          <span
+            *ngFor="let avatar of avatars"
+            [class.selected]="newUser.avatar === avatar"
+            (click)="newUser.avatar = avatar"
+            class="avatar-option">
+            {{ avatar }}
+          </span>
+        </div>
+      </div>
+
+      <button
+        (click)="addUser()"
+        [disabled]="isLoading || !newUser.name || !newUser.email || !newUser.bio"
+        class="btn btn-primary">
+        {{ isLoading ? 'جاري الإضافة...' : 'إضافة مستخدم' }}
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="editingUser" class="form-section edit-form">
+    <h2>تحرير المستخدم</h2>
+    <div class="form">
+      <input
+        type="text"
+        placeholder="الاسم الكامل"
+        [(ngModel)]="editingUser.name"
+        class="form-input">
+
+      <input
+        type="email"
+        placeholder="البريد الإلكتروني"
+        [(ngModel)]="editingUser.email"
+        class="form-input">
+
+      <textarea
+        placeholder="السيرة الذاتية"
+        [(ngModel)]="editingUser.bio"
+        class="form-textarea"></textarea>
+
+      <div class="form-actions">
+        <button
+          (click)="updateUser()"
+          [disabled]="isLoading || !editingUser.name || !editingUser.email || !editingUser.bio"
+          class="btn btn-primary">
+          {{ isLoading ? 'جاري التحديث...' : 'تحديث' }}
+        </button>
+        <button (click)="cancelEdit()" class="btn btn-secondary">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="users-section">
+    <h2>قائمة المستخدمين ({{ users.length }})</h2>
+
+    <div *ngIf="isLoading" class="loading">
+      <div class="spinner"></div>
+      <p>جاري تحميل البيانات...</p>
+    </div>
+
+    <div *ngIf="!isLoading" class="users-list">
+      <div *ngFor="let user of users" class="user-card">
+        <div class="user-avatar">
+          {{ user.avatar }}
+        </div>
+
+        <div class="user-info">
+          <h3 class="user-name">{{ user.name }}</h3>
+          <p class="user-email">{{ user.email }}</p>
+          <p class="user-bio">{{ user.bio }}</p>
+          <small class="user-date">
+            {{ user.createdAt | date:'medium' }}
+          </small>
+        </div>
+
+        <div class="user-actions">
+          <button (click)="startEdit(user)" class="btn btn-edit">تعديل</button>
+          <button (click)="deleteUser(user._id!)" class="btn btn-delete">حذف</button>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="users.length === 0 && !isLoading" class="no-users">
+      <p>لا توجد مستخدمين مسجلين حالياً</p>
+    </div>
+  </div>
+</div>
